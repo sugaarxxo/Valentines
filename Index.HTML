@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Will you be my Valentine?</title>
+    <style>
+        body {
+            background-color: #87CEEB; /* Sky Blue */
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            margin: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            overflow: hidden;
+            touch-action: manipulation;
+        }
+
+        h1 {
+            color: white;
+            text-shadow: 2px 2px 10px rgba(0,0,0,0.1);
+            font-size: 2.5rem;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .buttons {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            width: 100%;
+        }
+
+        button {
+            padding: 15px 40px;
+            font-size: 1.2rem;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            font-weight: bold;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+
+        #yesBtn { background-color: #4CAF50; color: white; }
+        #noBtn { background-color: #F44336; color: white; position: absolute; transition: 0.1s ease; }
+
+        /* Success Screen */
+        #success-screen {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background-color: #87CEEB;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 100;
+        }
+
+        .heart {
+            background-color: #ff4d4d;
+            height: 50px;
+            width: 50px;
+            transform: rotate(-45deg) scale(0);
+            position: relative;
+            transition: transform 1.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .heart:before, .heart:after {
+            content: "";
+            background-color: #ff4d4d;
+            border-radius: 50%;
+            height: 50px;
+            width: 50px;
+            position: absolute;
+        }
+        .heart:before { top: -25px; left: 0; }
+        .heart:after { left: 25px; top: 0; }
+
+        .enlarge-heart { transform: rotate(-45deg) scale(6); }
+
+        .congrats-text {
+            margin-top: 180px;
+            color: white;
+            font-size: 1.5rem;
+            text-align: center;
+            font-weight: bold;
+            opacity: 0;
+            transition: 1s ease 1s;
+        }
+
+        #againBtn {
+            margin-top: 30px;
+            background-color: white;
+            color: #87CEEB;
+            padding: 10px 25px;
+            border-radius: 20px;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="main-content">
+        <h1>Will you be my Valentine?</h1>
+        <div class="buttons">
+            <button id="yesBtn" onclick="celebrate()">Yes</button>
+            <button id="noBtn" onclick="moveNoButton()" ontouchstart="moveNoButton()">No</button>
+        </div>
+    </div>
+
+    <div id="success-screen">
+        <div id="heartShape" class="heart"></div>
+        <div id="congratsText" class="congrats-text">
+            Congratulations!<br>You're now my valentine! ❤️
+            <br>
+            <button id="againBtn" onclick="location.reload()">Try Again</button>
+        </div>
+    </div>
+
+    <audio id="bgMusic" loop>
+        <source src="music.mp3" type="audio/mpeg">
+    </audio>
+
+    <script>
+        let noMoveCount = 0;
+        const maxMoves = 5;
+        const noBtn = document.getElementById('noBtn');
+        const music = document.getElementById('bgMusic');
+
+        function moveNoButton() {
+            if (noMoveCount < maxMoves) {
+                // Randomly move button within safe screen area
+                const x = Math.random() * (window.innerWidth - 100);
+                const y = Math.random() * (window.innerHeight - 50);
+                noBtn.style.left = x + 'px';
+                noBtn.style.top = y + 'px';
+                noMoveCount++;
+            } else {
+                // Let them click it on the 6th try
+                noBtn.style.position = 'static'; 
+                noBtn.onclick = celebrate;
+            }
+        }
+
+        function celebrate() {
+            music.play();
+            document.getElementById('main-content').style.display = 'none';
+            document.getElementById('success-screen').style.display = 'flex';
+            setTimeout(() => {
+                document.getElementById('heartShape').classList.add('enlarge-heart');
+                document.getElementById('congratsText').style.opacity = '1';
+            }, 100);
+        }
+    </script>
+</body>
+</html>
